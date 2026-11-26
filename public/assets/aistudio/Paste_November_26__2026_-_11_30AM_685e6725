@@ -1,0 +1,1421 @@
+# PHASE II — Advanced Vegetation, Grass Rendering & Rolling Landscape Reconstruction
+
+Continue developing the existing **Meadow Gallery — Open-Air Exhibition** application.
+
+The first implementation successfully established the exhibition system, navigation, artwork management, easels, configuration interface and general environmental atmosphere.
+
+However, two major visual shortcomings must now be addressed:
+
+1. The grass looks extremely artificial, sparse and geometrically simplistic.
+2. The terrain appears excessively flat, lacking convincing hills, elevation changes and natural landscape composition.
+
+This development phase must concentrate on transforming the existing environment into a genuinely beautiful, natural and immersive countryside meadow.
+
+Preserve the existing functional systems. This is an environmental rendering and landscape reconstruction phase, not a redesign of the application.
+
+## 1. CURRENT VISUAL DEFECTS
+
+Analyze the supplied screenshot and the current implementation before making changes.
+
+The existing grass exhibits several undesirable characteristics:
+
+- Isolated, easily distinguishable tufts.
+- Large exposed areas of uniformly colored ground.
+- Thick, triangular, pointed blades.
+- Artificial vegetation silhouettes.
+- Insufficient perceived density.
+- Repetitive distribution patterns.
+- Excessively uniform vegetation height.
+- Insufficient variation between individual blades.
+- Poor integration between grass and underlying terrain.
+- Simplistic lighting and material response.
+- An overall low-poly appearance.
+
+The existing landscape resembles a flat surface populated with grass objects rather than a continuous living meadow.
+
+Do not attempt to solve these problems exclusively by increasing the existing instance count.
+
+Reevaluate the fundamental representation, shading, distribution and level-of-detail architecture of the vegetation.
+
+The objective is not simply to render more grass. The objective is to render substantially more convincing grass.
+
+## 2. TECHNICAL RESEARCH AND REFERENCES
+
+Before implementing the replacement vegetation system, investigate and evaluate the following technical references.
+
+### Ghost of Tsushima — Procedural Grass
+
+GDC Advanced Graphics Summit presentation by Eric Wohllaib.
+
+https://gdcvault.com/play/1027214/
+
+Investigate:
+
+- Individual grass blade representation.
+- GPU-generated vegetation.
+- Natural blade curvature.
+- Large-scale grass fields.
+- Coherent wind animation.
+- Distance-based geometry reduction.
+- Preservation of visual density.
+- Efficient vegetation placement.
+
+Use this as a primary reference for large-scale grass rendering architecture.
+
+### AMD GPUOpen — Procedural Grass Rendering
+
+https://gpuopen.com/learn/mesh_shaders/mesh_shaders-procedural_grass_rendering/
+
+Investigate:
+
+- Quadratic Bézier curves for blade geometry.
+- Procedural blade construction.
+- Grass patch representation.
+- Terrain-aware vegetation placement.
+- Distance-based geometry simplification.
+- Compensation for reduced vegetation density.
+- Procedural wind deformation.
+- Specialized vegetation lighting.
+
+The original implementation uses mesh shaders. Adapt its underlying principles to technologies available in the browser rather than attempting a direct API-level reproduction.
+
+### SimonDev — Quick Grass
+
+https://github.com/simondevyoutube/Quick_Grass
+
+https://www.youtube.com/watch?v=bp7REZBV4P4
+
+Investigate this Three.js implementation of advanced grass-rendering techniques inspired by Ghost of Tsushima.
+
+Evaluate its applicability to the existing WebGL 2 architecture, especially regarding blade construction, shader deformation, distribution, terrain integration and distance-based optimization.
+
+### Three.js Grassworks
+
+https://grassworks.techredux.co/devlog/threejs-grass-from-single-blade-to-million-blade-field
+
+Investigate modern browser-based approaches to:
+
+- High-density vegetation.
+- GPU-driven blade deformation.
+- Procedural grass geometry.
+- WebGL and WebGPU rendering.
+- Spatially partitioned vegetation.
+- Terrain integration.
+- Large-scale grass systems.
+
+Evaluate available demonstrations and implementation details where accessible.
+
+### Responsive Real-Time Grass Rendering for General 3D Scenes
+
+Klemens Jahrmann and Michael Wimmer, 2017.
+
+https://www.cg.tuwien.ac.at/research/publications/2017/JAHRMANN-2017-RRTG/
+
+Investigate techniques for individual geometrical grass blades and efficient large-scale vegetation rendering.
+
+### NVIDIA GPU Gems — Rendering Countless Blades of Waving Grass
+
+https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-7-rendering-countless-blades-waving-grass
+
+Evaluate established vegetation rendering techniques, particularly efficient animation and texture-based vegetation representations.
+
+### NVIDIA GPU Gems 2 — GPU-Based Geometry Clipmaps
+
+https://developer.nvidia.com/gpugems/gpugems2/part-i-geometric-complexity/chapter-2-terrain-rendering-using-gpu-based-geometry
+
+Evaluate whether hierarchical terrain geometry and continuous levels of detail would benefit the reconstructed landscape.
+
+These references are research foundations, not mandatory implementation dependencies.
+
+Investigate additional modern techniques, libraries, shaders, assets and browser-based demonstrations when they provide meaningful advantages.
+
+Respect the licenses of any reused code or assets.
+
+## 3. ARTISTIC TARGET
+
+The landscape should resemble a real temperate countryside meadow photographed during a peaceful, naturally illuminated afternoon.
+
+Use the original photographic references as the primary artistic direction.
+
+Additional visual inspiration may be drawn from the environmental rendering quality of:
+
+- Ghost of Tsushima.
+- Red Dead Redemption 2.
+- Kingdom Come: Deliverance II.
+- The Witcher 3.
+- Horizon Forbidden West.
+- Unreal Engine 5 realistic meadow demonstrations.
+
+These references concern vegetation quality, environmental composition, atmospheric depth and landscape realism.
+
+Do not reproduce their gameplay systems, fantasy elements or distinctive environments.
+
+The intended landscape should contain:
+
+- Continuous, dense grass coverage.
+- Fine individual leaves.
+- Natural green and olive tones.
+- Muted golden and yellow variations.
+- Small areas of dry grass.
+- Gentle vegetation height variation.
+- Occasional taller grass clusters.
+- Rare wildflowers.
+- Smoothly rolling hills.
+- Broad grassy slopes.
+- Shallow valleys.
+- Natural changes in visibility caused by elevation.
+- Trees distributed according to landscape composition.
+- A convincing distant horizon.
+
+Avoid an excessively manicured lawn.
+
+Avoid making the landscape resemble an agricultural monoculture, a golf course or a uniform artificial carpet.
+
+The environment should feel naturally grown rather than algorithmically populated.
+
+## 4. RECONSTRUCT THE GRASS SYSTEM
+
+Replace or substantially redesign the existing grassSystem.ts architecture.
+
+The current toroidal GPU-instanced tuft representation may be retained only where it contributes positively to the new rendering system.
+
+Do not preserve an unsatisfactory vegetation representation merely because it already exists.
+
+Investigate and implement a hybrid grass-rendering architecture combining:
+
+- Individual geometric blades.
+- GPU-instanced grass patches.
+- Procedurally curved geometry.
+- Terrain-aware placement.
+- Distance-dependent blade complexity.
+- Texture-based vegetation representations.
+- Ground-level coverage materials.
+- Spatially partitioned vegetation.
+- GPU-driven deformation.
+- Adaptive vegetation density.
+
+Different representations should work together to create the perception of one continuous meadow.
+
+## 5. INDIVIDUAL GRASS BLADE GEOMETRY
+
+Develop a convincing individual grass blade before scaling the system to hundreds of thousands of blades.
+
+Each high-quality blade should support:
+
+- Independent height.
+- Independent width.
+- Natural curvature.
+- Tapered tips.
+- Root orientation.
+- Independent leaning direction.
+- Variable stiffness.
+- Subtle twisting.
+- Natural silhouette variation.
+- Dynamic wind deformation.
+
+Use quadratic or cubic Bézier curves, parametric blade geometry or another suitable representation.
+
+A blade must not simply appear as an upright triangular spike.
+
+Grass should predominantly consist of thin, elongated leaves that gradually curve and taper toward their tips.
+
+Consider multiple blade families:
+
+- Fine meadow grasses.
+- Broader natural grass leaves.
+- Thin upright stems.
+- Bent or drooping grass.
+- Dry golden blades.
+- Flower-bearing stems.
+- Seed heads.
+- Occasional feather plumes.
+
+Suggested initial physical dimensions:
+
+| Vegetation type | Typical height |
+|---|---|
+| Short ground-cover grass | 4–12 cm |
+| Common meadow grass | 12–35 cm |
+| Taller meadow vegetation | 35–60 cm |
+| Occasional tall stems | 60–100 cm |
+
+These are adjustable artistic starting points, not fixed botanical requirements.
+
+Avoid excessive blade width, exaggerated height and oversized triangular geometry.
+
+At close range, the visitor should be able to distinguish individual leaves naturally.
+
+At normal walking distances, individual leaves should merge into a coherent vegetation surface.
+
+## 6. GRASS DENSITY AND SPATIAL DISTRIBUTION
+
+The grass should cover the landscape continuously.
+
+The underlying terrain should not appear as a large, uniformly colored empty surface between isolated grass objects.
+
+Use a combination of:
+
+- Blue-noise distribution.
+- Jittered stratified sampling.
+- Poisson disk sampling where appropriate.
+- Deterministic world-space hashing.
+- Low-frequency density masks.
+- Procedural ecological clustering.
+- Height variation fields.
+- Biome distribution maps.
+
+Avoid relying exclusively on uniformly randomized positions.
+
+Natural grass distribution should contain overlapping variations at different spatial scales.
+
+### Micro-scale
+
+Individual blade variation, leaf spacing, orientation and local density.
+
+### Meso-scale
+
+Patches of taller grass, shorter grass, dry vegetation and subtle species differences.
+
+### Macro-scale
+
+Broad environmental differences associated with hills, valleys, terrain exposure, tree coverage and soil characteristics.
+
+Vegetation distribution should remain deterministic and anchored to world coordinates.
+
+Camera movement must not cause visible grass relocation, regeneration or changes in the underlying distribution.
+
+If camera-relative or toroidal vegetation systems are retained, ensure that their positions are reconstructed consistently from stable world-space data.
+
+## 7. MULTI-LAYER VEGETATION ARCHITECTURE
+
+Create a vegetation system composed of complementary layers.
+
+### Layer A — Ground Cover
+
+A continuous terrain material representing:
+
+- Short grass.
+- Moss.
+- Organic matter.
+- Fine soil details.
+- Fallen vegetation.
+- Small dry patches.
+- Dense vegetation viewed from above or at long distances.
+
+This layer ensures that the ground remains visually convincing even where individual grass blades are not rendered.
+
+### Layer B — Dense Fine Grass
+
+The dominant vegetation layer.
+
+Use thin, relatively short blades distributed densely around the visitor.
+
+Its purpose is to establish continuous visual coverage.
+
+### Layer C — Meadow Grass
+
+Medium-height grass with more pronounced curvature, variation and wind movement.
+
+This layer contributes much of the visible environmental texture.
+
+### Layer D — Tall Vegetation
+
+Occasional taller stems, seed heads, dry grasses and feather plumes.
+
+Use restrained, irregular clustering.
+
+### Layer E — Botanical Accents
+
+Sparse wildflowers and other small vegetation details.
+
+These elements should enrich the environment without making the meadow look like an ornamental garden.
+
+All layers must share consistent lighting, wind direction, terrain information and environmental color variation.
+
+## 8. HIERARCHICAL GRASS LEVELS OF DETAIL
+
+Do not render every blade across the entire 540 × 540 meter landscape at maximum geometric complexity.
+
+Implement a hierarchical representation capable of preserving visual coverage while aggressively reducing rendering costs.
+
+The following architecture is a suggested starting point.
+
+### LOD 0 — Immediate Foreground
+
+Suggested distance: 0–8 meters.
+
+- Individual geometric blades.
+- High perceived density.
+- Detailed curvature.
+- Approximately 4–7 longitudinal blade segments where beneficial.
+- Detailed lighting and color gradients.
+- Accurate terrain placement.
+- High-quality wind deformation.
+- Fine vegetation detail.
+
+This is the most visually important region.
+
+### LOD 1 — Near Field
+
+Suggested distance: 8–25 meters.
+
+- Individual grass blades or compact blade groups.
+- Reduced longitudinal geometry.
+- Approximately 2–4 blade segments where appropriate.
+- Reduced instance density.
+- Preserved silhouette and coverage.
+- Simplified shading.
+- Coherent wind animation.
+
+### LOD 2 — Middle Field
+
+Suggested distance: 25–60 meters.
+
+- Simplified grass blades.
+- Efficient vegetation clusters.
+- Low-complexity grass cards where beneficial.
+- Reduced geometric density.
+- Coverage compensation.
+- Simplified wind and lighting.
+
+### LOD 3 — Far Field
+
+Suggested distance: 60–130 meters.
+
+- Vegetation impostors.
+- Low-complexity textured clusters.
+- Sparse silhouette geometry.
+- Terrain-integrated vegetation shading.
+- Strong reliance on coverage maps.
+
+### LOD 4 — Landscape and Horizon
+
+Suggested distance: beyond 130 meters.
+
+- Terrain-based vegetation representation.
+- High-quality ground-cover textures.
+- Macro-scale vegetation color variation.
+- Terrain normals.
+- Atmospheric attenuation.
+- Sparse geometry only where silhouettes meaningfully improve the scene.
+
+These distances must be adjusted according to camera field of view, screen-space coverage, hardware capabilities and measured rendering costs.
+
+The transition between levels must be practically imperceptible.
+
+Investigate:
+
+- Screen-space-error-based LOD selection.
+- Stochastic density reduction.
+- Stable instance hashing.
+- Geometry morphing.
+- Dithered transitions where appropriate.
+- Coverage-preserving blade width adjustments.
+- Terrain color blending.
+- Distance-based vegetation material simplification.
+
+Do not create visible concentric rings around the camera.
+
+Do not allow grass to abruptly disappear or reveal a flat, contrasting ground surface.
+
+## 9. GRASS COVERAGE PRESERVATION
+
+Grass density and perceived visual density are not equivalent.
+
+A technically lower-density representation may still look dense if the terrain material, silhouette coverage and shading are correctly coordinated.
+
+Develop a coverage-preservation strategy between all grass LODs.
+
+Consider:
+
+- Matching ground colors to the vegetation above them.
+- Increasing simplified blade coverage as instance density decreases.
+- Baking or procedurally generating grass coverage textures.
+- Density-dependent ambient shading.
+- Combining multiple blades into distant representations.
+- Grass normal and coverage maps.
+- Pre-filtered vegetation textures.
+- Distance-dependent color and roughness adjustments.
+
+The transition from geometric vegetation to terrain shading must remain visually coherent.
+
+Avoid excessively widening distant blades if doing so produces artificial silhouettes.
+
+The objective is a continuous vegetated landscape, not continuous maximum geometry.
+
+## 10. ADVANCED GRASS SHADING
+
+Replace simplistic grass coloration with a dedicated vegetation shading model.
+
+Investigate and implement appropriate approximations of:
+
+- Base-to-tip color gradients.
+- Root darkening.
+- Natural ambient occlusion.
+- Diffuse lighting.
+- Wrapped diffuse lighting.
+- Thin-surface translucency.
+- Backlighting.
+- Subsurface scattering approximations.
+- Blade orientation-dependent illumination.
+- Normal reconstruction.
+- Two-sided vegetation shading.
+- Subtle specular response.
+- Appropriate roughness variation.
+- Atmospheric scattering and distance attenuation.
+
+Sunlight passing through grass should create subtle, warm and organic highlights.
+
+Grass facing away from the sun should not appear uniformly black.
+
+Avoid:
+
+- Plastic-like reflections.
+- Excessive glossiness.
+- Oversaturated green.
+- Uniform brightness.
+- Completely flat shading.
+- Excessively dark grass roots.
+- Exaggerated neon backlighting.
+- Artificial glowing blade tips.
+
+Use a combination of individual blade variation, local vegetation variation and macro-scale environmental colors.
+
+Grass color should be coordinated with terrain materials rather than independently randomized.
+
+Ensure that the shading remains compatible with the existing sky, sunlight and atmospheric systems.
+
+## 11. GPU WIND FIELD
+
+The entire meadow should behave as a continuous living surface responding to wind.
+
+Avoid animating each grass instance as an independently oscillating object.
+
+Implement a coherent world-space wind field.
+
+Investigate:
+
+- Low-frequency spatial noise.
+- Traveling wind waves.
+- Directional gusts.
+- Domain-warped noise.
+- Multi-scale turbulence.
+- Curl-noise-inspired motion where useful.
+- Height-dependent deformation.
+- Species-dependent stiffness.
+- Individual phase variation.
+
+The movement should contain at least three scales.
+
+### Macro Wind
+
+Large waves moving gradually across the landscape.
+
+### Local Gusts
+
+Smaller changes in wind strength and direction that affect neighboring grass coherently.
+
+### Individual Blade Motion
+
+Subtle variation according to blade height, stiffness, orientation and shape.
+
+The blade root must remain anchored to the terrain.
+
+Movement should become progressively stronger toward the upper portion of each blade.
+
+Preserve approximate blade length during deformation.
+
+Avoid mechanically synchronized movement, excessive swinging and rubber-like deformation.
+
+The wind should feel gentle, organic and contemplative.
+
+Perform animation primarily in shaders or GPU compute systems.
+
+Do not update individual grass transforms on the CPU every frame.
+
+## 12. SHADOWS, OCCLUSION AND GROUND CONTACT
+
+Dense vegetation does not require every blade to cast a high-resolution dynamic shadow.
+
+Implement a hierarchical lighting and shadow strategy.
+
+Consider:
+
+- Approximate grass self-shadowing.
+- Procedural ambient occlusion.
+- Density-dependent root shading.
+- Terrain-level vegetation shadowing.
+- Near-field shadow casting.
+- Reduced-complexity vegetation shadow casters.
+- Directional terrain lighting.
+- Tree shadows affecting vegetation.
+- Easel contact shadows.
+- Selective screen-space ambient occlusion.
+- Baked or precomputed environmental occlusion where beneficial.
+
+Grass roots must appear naturally attached to the ground.
+
+The grass should respond convincingly to tree and easel shadows.
+
+Avoid rendering full-density, high-complexity vegetation repeatedly in multiple expensive shadow passes.
+
+Measure whether depth prepasses, alpha-tested shadow casters or other shadow optimizations provide actual performance benefits.
+
+## 13. GRASS ALIASING AND TEMPORAL STABILITY
+
+Thin vegetation is especially susceptible to temporal aliasing, subpixel instability and shimmering.
+
+Investigate and implement an appropriate combination of:
+
+- MSAA.
+- Alpha-to-coverage.
+- Temporal anti-aliasing.
+- SMAA.
+- Temporal reconstruction.
+- Stable stochastic sampling.
+- Coverage-preserving mipmaps.
+- Correct texture filtering.
+- Distance-dependent geometric simplification.
+- Screen-space coverage management.
+
+Use alpha-to-coverage only where the rendering target and material configuration support multisampling.
+
+Avoid treating conventional alpha blending as the default solution for dense overlapping vegetation.
+
+Prefer opaque geometric grass or efficiently alpha-tested vegetation when appropriate.
+
+For textured grass cards, investigate tight silhouettes and reduced transparent areas to limit fragment overdraw.
+
+If temporal anti-aliasing is introduced, inspect carefully for ghosting caused by vegetation animation and camera movement.
+
+Do not allow the meadow to shimmer excessively when the camera moves or rotates.
+
+Temporal stability is particularly important because this application is intended to provide a peaceful visual experience.
+
+## 14. GRASS PERFORMANCE ARCHITECTURE
+
+Vegetation will likely represent one of the most expensive rendering systems in the application.
+
+Design it accordingly.
+
+Evaluate the existing grassSystem.ts, terrainSystem.ts and GalleryEngine.ts implementations before selecting the new architecture.
+
+Investigate:
+
+- InstancedBufferGeometry.
+- InstancedMesh.
+- Compact per-instance attributes.
+- Procedural instance reconstruction.
+- Vertex shader-based geometry deformation.
+- GPU-driven vegetation placement where supported.
+- Spatial chunking.
+- Frustum culling.
+- Terrain occlusion.
+- Distance-based culling.
+- Hierarchical visibility management.
+- Reusable instance buffers.
+- GPU resource pooling.
+- Compact vertex representations.
+- Reduced attribute bandwidth.
+- Efficient shader branching.
+- Reduced fragment shader complexity.
+- Reduced vegetation overdraw.
+- Asynchronous vegetation preparation.
+
+Do not create individual JavaScript objects for every grass blade.
+
+Do not perform per-blade CPU updates every frame.
+
+Do not rebuild large instance buffers continuously during navigation.
+
+Use compact blade descriptions where appropriate instead of allocating a full transformation matrix for every blade.
+
+A compact representation may include:
+
+- Horizontal world-space position.
+- Terrain height or terrain sampling coordinates.
+- Blade height.
+- Blade width.
+- Orientation.
+- Curvature.
+- Species identifier.
+- Random seed.
+
+Additional properties may be reconstructed procedurally in the shader.
+
+Evaluate whether terrain sampling should occur during chunk generation, through GPU texture sampling or through another efficient shared representation.
+
+Avoid unnecessarily expensive noise calculations repeated for every vertex or fragment when a precomputed field would provide equivalent visual quality.
+
+## 15. SPATIAL VEGETATION MANAGEMENT
+
+Divide the landscape into manageable vegetation patches or chunks.
+
+Suggested initial chunk sizes: approximately 8–32 meters, adjusted through profiling.
+
+Each chunk should support:
+
+- Stable world-space identity.
+- Deterministic vegetation placement.
+- Independent visibility bounds.
+- Frustum culling.
+- Distance-based LOD selection.
+- Density configuration.
+- Reusable GPU resources.
+- Predictable regeneration.
+- Appropriate wind-displacement bounds.
+
+Avoid treating the entire landscape as a single enormous visible instanced mesh.
+
+Conversely, avoid generating thousands of unnecessarily small draw calls.
+
+Find an appropriate balance between culling efficiency, draw-call overhead and buffer management.
+
+Use the rolling terrain to your advantage.
+
+Vegetation concealed behind nearby hills should not require maximum-detail rendering.
+
+Where practical, evaluate conservative terrain-based occlusion without introducing synchronous GPU readbacks or expensive per-blade visibility tests.
+
+## 16. WEBGL 2 AND WEBGPU STRATEGY
+
+The current application uses Three.js and WebGL 2.
+
+A complete rendering-engine migration is not mandatory.
+
+First investigate whether the required improvements can be achieved efficiently through:
+
+- Custom GLSL shaders.
+- InstancedBufferGeometry.
+- GPU-based deformation.
+- Compact instance attributes.
+- Hierarchical vegetation patches.
+- Texture-based terrain information.
+- Improved visibility management.
+
+This should establish a reliable compatibility-oriented implementation.
+
+Additionally, investigate whether WebGPU would provide meaningful improvements through:
+
+- Compute-based vegetation generation.
+- Compute-based frustum culling.
+- GPU-side instance compaction.
+- Storage buffers.
+- Indirect drawing.
+- GPU-driven LOD selection.
+- Procedural instance generation.
+- WGSL or Three.js Shading Language.
+
+Relevant Three.js documentation:
+
+https://threejs.org/manual/pages/webgpurenderer.html
+
+https://threejs.org/docs/pages/StorageInstancedBufferAttribute.html
+
+https://threejs.org/docs/pages/TSL.html
+
+If WebGPU is selected, account for the existing custom GLSL materials used throughout the application.
+
+Do not assume that WebGL ShaderMaterial implementations can be transferred directly to WebGPURenderer.
+
+Preserve a functional compatibility path.
+
+Do not migrate the entire application merely because WebGPU is a newer technology.
+
+Evaluate the migration according to measurable improvements, implementation risk, maintainability and device compatibility.
+
+## 17. ROLLING LANDSCAPE RECONSTRUCTION
+
+The terrain must no longer resemble a flat plane.
+
+Reconstruct the existing 540 × 540 meter landscape into a gently rolling countryside.
+
+The desired terrain should contain meaningful, visible elevation changes.
+
+The user should be able to:
+
+- Walk uphill.
+- Walk downhill.
+- Approach a hill crest.
+- See portions of the exhibition disappear behind terrain.
+- Discover new areas as the terrain opens.
+- Observe the surrounding meadow from elevated positions.
+- Experience natural variations in the horizon.
+
+The landscape should feel like a real grassy hillside rather than a flat meadow with minor noise displacement.
+
+### Suggested topographic composition
+
+Use the following as an adjustable starting point:
+
+- One broad dominant hill.
+- Two or three secondary rolling hills.
+- Gentle saddles between elevations.
+- Shallow valleys.
+- Broad, walkable slopes.
+- Small natural terrain irregularities.
+- Distant rolling countryside silhouettes.
+
+Suggested spatial scales:
+
+| Terrain feature | Horizontal scale | Vertical variation |
+|---|---:|---:|
+| Dominant hill | 120–220 m | 12–25 m |
+| Secondary hills | 60–140 m | 5–15 m |
+| Gentle slopes and saddles | 30–80 m | 2–6 m |
+| Local terrain undulations | 5–25 m | 0.2–1.5 m |
+| Micro-terrain details | 0.2–3 m | 1–12 cm |
+
+These values are artistic starting points rather than strict mathematical requirements.
+
+Use them to establish a clearly visible topographic difference from the first implementation.
+
+Avoid:
+
+- Dramatic mountains.
+- Sharp cliffs.
+- Deep ravines.
+- Excessively steep slopes.
+- Repetitive sine-wave terrain.
+- Uniformly distributed hills.
+- Artificially symmetrical hills.
+- Terrain that interferes with comfortable navigation.
+
+The landscape should remain expansive and peaceful.
+
+## 18. MULTI-SCALE TERRAIN GENERATION
+
+Do not rely on a single noise function to generate the terrain.
+
+Combine multiple spatial scales of elevation and environmental information.
+
+Investigate:
+
+- Authored macro-heightfields.
+- Fractal Brownian Motion.
+- Domain-warped noise.
+- Smoothly blended hill primitives.
+- Multi-octave simplex or gradient noise.
+- Gentle erosion-inspired shaping.
+- Heightmap-based terrain.
+- Procedural terrain displacement.
+- Real-world elevation data where appropriate.
+- Hybrid authored and procedural landscapes.
+
+The major hills should be deliberately composed rather than emerging exclusively from random noise.
+
+Use lower-frequency elevation structures to define the overall landscape.
+
+Use smaller-scale variations to prevent unnaturally smooth surfaces.
+
+Do not allow excessive micro-displacement to cause rough or uncomfortable camera movement.
+
+If additional terrain LOD is necessary, investigate:
+
+- Hierarchical terrain chunks.
+- Quadtree terrain.
+- Continuous distance-dependent tessellation.
+- Geometry clipmaps.
+- Terrain mesh simplification.
+- Seamless LOD transitions.
+
+Choose the simplest terrain architecture capable of supporting the desired visual result efficiently.
+
+## 19. SHARED TERRAIN REPRESENTATION
+
+Maintain a consistent terrain representation across all environmental and interactive systems.
+
+Reevaluate the existing:
+
+- terrainMath.ts
+- terrainSystem.ts
+- grassSystem.ts
+- treeSystem.ts
+- exhibitionLayout.ts
+- easelSystem.ts
+- navigationController.ts
+- collision.ts
+
+Terrain height and slope calculations must remain consistent between CPU and GPU representations.
+
+All systems should derive their placement from the same underlying terrain information.
+
+Ensure that:
+
+- Grass roots follow terrain height.
+- Trees remain correctly grounded.
+- Easel legs contact the terrain.
+- Camera height follows the terrain accurately.
+- Collision boundaries remain consistent.
+- Terrain normals reflect actual surface geometry.
+- Vegetation LODs do not diverge from terrain LODs.
+- Terrain modifications do not create floating objects.
+- Terrain modifications do not bury existing structures.
+
+Maintain world-space determinism.
+
+If heightmaps are used, evaluate their precision, filtering, sampling conventions and interpolation consistency.
+
+## 20. TERRAIN MATERIAL SYSTEM
+
+The underlying terrain must become visually convincing independently of geometric vegetation.
+
+Replace uniformly colored ground with a multi-layer environmental material.
+
+Investigate combinations of:
+
+- Photorealistic grass ground textures.
+- Short vegetation textures.
+- Soil textures.
+- Dry vegetation.
+- Organic debris.
+- Normal maps.
+- Roughness maps.
+- Ambient occlusion maps.
+- Macro-scale color maps.
+- Procedurally generated material variation.
+- Photogrammetry-derived surfaces.
+
+Use appropriate PBR materials when beneficial.
+
+External textures and assets may be used.
+
+Ensure texture scale corresponds to real physical dimensions.
+
+Avoid obvious texture repetition through:
+
+- Stochastic texture sampling.
+- Texture bombing.
+- Macro-variation maps.
+- Multi-scale texture blending.
+- Noise-based material blending.
+- Triplanar projection where useful.
+
+The terrain should appear densely vegetated even when individual grass geometry is disabled in a diagnostic view.
+
+This is essential for maintaining visual continuity on lower-performance devices and at long viewing distances.
+
+## 21. ECOLOGICAL TERRAIN INTEGRATION
+
+Vegetation should respond naturally to topography.
+
+Consider using terrain-derived masks based on:
+
+- Elevation.
+- Slope.
+- Surface orientation.
+- Curvature.
+- Estimated moisture.
+- Sunlight exposure.
+- Tree proximity.
+- Soil characteristics.
+
+For example:
+
+- Shallow valleys may support greener and denser vegetation.
+- Exposed hilltops may contain slightly shorter or drier grass.
+- Areas beneath trees may exhibit reduced grass density and more organic ground matter.
+- Slopes may contain subtle differences in color and growth patterns.
+
+These effects should remain understated.
+
+The meadow is a coherent natural ecosystem, not a collection of visibly separated procedural biomes.
+
+Avoid abrupt transitions between environmental regions.
+
+## 22. EXHIBITION INTEGRATION WITH THE NEW TERRAIN
+
+The exhibition must benefit from the reconstructed landscape.
+
+Easels should be distributed naturally across hills, slopes and shallow valleys.
+
+Consider:
+
+- Local terrain slope.
+- Comfortable viewing positions.
+- Ground accessibility.
+- Sightlines.
+- Vegetation height.
+- Existing tree placement.
+- Natural walking approaches.
+- Artwork orientation.
+- Scenic composition.
+
+Avoid placing easels on excessively steep slopes.
+
+Maintain the artwork plane in an appropriate upright orientation.
+
+Do not simply rotate the entire easel to match the terrain normal.
+
+Adapt leg contact positions, support geometry or local placement to accommodate uneven terrain.
+
+Maintain natural human eye-level artwork presentation.
+
+Create subtle vegetation masks around easel feet where necessary.
+
+Avoid conspicuous circular patches of empty ground surrounding every exhibition structure.
+
+Preserve existing artwork records, dimensions, editing settings and persistence.
+
+If the new landscape requires adjusting previous easel positions, perform a deterministic layout migration while preserving exhibition organization whenever possible.
+
+## 23. CAMERA AND TERRAIN NAVIGATION
+
+Adapt the existing navigation system to the new rolling landscape.
+
+Preserve:
+
+- Desktop controls.
+- Mobile multi-touch controls.
+- Ground-constrained movement.
+- Natural human eye height.
+- Smooth acceleration and deceleration.
+- Collision behavior.
+- Existing settings interface.
+
+Improve terrain following to account for meaningful elevation changes.
+
+Camera movement must:
+
+- Follow the broad terrain smoothly.
+- Avoid bouncing due to small height variations.
+- Avoid sudden vertical snapping.
+- Remain stable while walking uphill or downhill.
+- Respect terrain collision.
+- Avoid unintended camera roll.
+- Remain comfortable during long walking sessions.
+
+Separate visual micro-terrain displacement from the terrain representation used for camera grounding when appropriate.
+
+Do not introduce gameplay mechanics such as stamina, climbing, jumping or fall damage.
+
+## 24. ADAPTIVE VEGETATION QUALITY
+
+Expand the existing qualityManager.ts system to manage vegetation more intelligently.
+
+Do not use internal rendering resolution as the only major performance adjustment.
+
+The quality controller should independently manage:
+
+- Near-field grass density.
+- Middle-field grass density.
+- Maximum geometric grass distance.
+- Blade segment count.
+- Vegetation species complexity.
+- Wind shader complexity.
+- Grass shadow participation.
+- Terrain texture quality.
+- Grass translucency quality.
+- Distant vegetation representation.
+- Chunk visibility budgets.
+- Anti-aliasing.
+- Maximum vegetation geometry budget.
+
+### Ultra
+
+Maximum near-field vegetation fidelity.
+
+- Dense individual blades.
+- Detailed curvature.
+- Multiple vegetation layers.
+- Extended geometric grass coverage.
+- High-quality lighting.
+- Advanced shadowing.
+- High-quality temporal stability.
+
+### High
+
+Preserve the essential Ultra visual experience while reducing expensive distant detail and selected shadow costs.
+
+### Balanced
+
+Prioritize stable 60 FPS on suitable mainstream hardware.
+
+Maintain convincing immediate foreground grass, reduce middle-field geometry and rely more heavily on coverage preservation.
+
+### Compatibility
+
+Prioritize stable navigation on mobile and lower-performance devices.
+
+Use:
+
+- Smaller high-detail grass regions.
+- Simpler blade geometry.
+- Reduced vegetation shader complexity.
+- Reduced shadow participation.
+- Greater reliance on high-quality ground materials and distant vegetation representations.
+
+The compatibility profile must still resemble a dense meadow.
+
+It must not reproduce the sparse, isolated grass-tuﬅ appearance of the first implementation.
+
+### Automatic
+
+Evaluate actual rendering costs and dynamically adjust the most expensive vegetation parameters.
+
+Use hysteresis and stabilization periods.
+
+Avoid oscillating vegetation density, visible quality changes and repeated shader recompilation during navigation.
+
+## 25. VEGETATION PERFORMANCE BUDGET
+
+Treat vegetation as a separately measurable rendering subsystem.
+
+At the 60 FPS target, the entire application has approximately 16.67 ms per frame.
+
+Use the following as an aspirational starting allocation for profiling on representative GPU hardware:
+
+| Subsystem | Suggested GPU budget |
+|---|---:|
+| Grass and low vegetation | 3–5 ms |
+| Terrain materials and geometry | 1–2 ms |
+| Trees and distant vegetation | 1–2 ms |
+| Sky and atmosphere | 0.5–1.5 ms |
+| Shadows and environmental lighting | 1–2 ms |
+| Exhibition structures and artworks | 0.5–1.5 ms |
+| Anti-aliasing and post-processing | 1–2 ms |
+| Remaining rendering overhead and headroom | Remaining frame budget |
+
+These allocations are initial targets, not measured results or guaranteed costs.
+
+Adjust them based on real profiling, avoiding double-counting work shared between rendering passes.
+
+Investigate the actual vegetation bottleneck before reducing quality.
+
+Determine whether the system is primarily limited by:
+
+- CPU submission overhead.
+- Vertex processing.
+- Fragment processing.
+- Alpha overdraw.
+- Texture bandwidth.
+- GPU memory bandwidth.
+- Shadow rendering.
+- Draw calls.
+- Resource updates.
+- Shader complexity.
+- Visibility management.
+
+Optimize the limiting resource rather than assuming that triangle count is always the primary issue.
+
+## 26. HIGH-DENSITY VEGETATION STRESS TESTS
+
+Create repeatable vegetation stress tests.
+
+Evaluate configurations containing approximately:
+
+- 100,000 geometric grass blades.
+- 250,000 geometric grass blades.
+- 500,000 geometric grass blades.
+- 1,000,000 geometric grass blades.
+- 2,000,000 geometric grass blades where practical.
+
+These are experimental test points, not mandatory production instance counts.
+
+Report separately:
+
+- Total generated blades.
+- Resident blades.
+- Visible blades.
+- Submitted blades.
+- Blade geometry complexity.
+- Total submitted triangles.
+- Vegetation draw calls.
+- Shadow-pass geometry.
+- GPU memory usage.
+- CPU preparation costs.
+- GPU rendering costs.
+- Frame-time distributions.
+
+Do not select the highest blade count simply because it can be rendered.
+
+Select the representation that achieves the best perceived visual density and temporal stability within the available performance budget.
+
+## 27. DEVELOPER DIAGNOSTICS
+
+Provide a development-only environmental diagnostics system.
+
+It may be implemented as a separate debug page, developer overlay or hidden configuration panel.
+
+Include options to inspect:
+
+- Terrain without vegetation.
+- Grass without terrain textures.
+- Individual vegetation layers.
+- Grass density maps.
+- Biome masks.
+- Elevation maps.
+- Terrain slope maps.
+- Chunk boundaries.
+- Vegetation LOD regions.
+- Visibility bounds.
+- Frustum culling.
+- Wind fields.
+- Shadow participation.
+- Wireframe geometry.
+- Visible blade counts.
+- Submitted triangle counts.
+- Draw calls.
+- Frame-time graphs.
+- CPU and GPU timings where supported.
+- Current quality parameters.
+
+Allow independent adjustment of:
+
+- Grass density.
+- Blade height.
+- Blade width.
+- Blade curvature.
+- Color variation.
+- Wind strength.
+- Wind speed.
+- Vegetation draw distance.
+- LOD thresholds.
+- Hill amplitude.
+- Terrain frequency.
+- Terrain material variation.
+
+Use these diagnostics to compare alternative implementations objectively.
+
+The diagnostics must not become part of the normal visitor interface.
+
+The released exhibition should retain its minimal appearance and single persistent settings button.
+
+## 28. VISUAL REVIEW AND COMPARISON
+
+Capture the original implementation before replacing the environment.
+
+Generate before-and-after comparisons using identical camera positions, field of view, resolution, lighting conditions and quality settings.
+
+Include at least the following views:
+
+1. Human eye-level view looking across dense foreground grass.
+2. Close-up of individual grass blades.
+3. Low-angle view demonstrating natural grass silhouettes.
+4. Artwork positioned within dense vegetation.
+5. Wide landscape view showing the dominant hill.
+6. View from the bottom of a shallow valley.
+7. View from the crest of the dominant hill.
+8. Backlit grass under natural sunlight.
+9. Grass and terrain beneath a tree.
+10. Long-distance vegetation LOD transitions.
+11. Mobile portrait view.
+12. Compatibility-profile landscape view.
+
+Record a scripted walk-through that includes:
+
+- Walking uphill.
+- Walking downhill.
+- Approaching an artwork.
+- Traversing dense vegetation.
+- Turning the camera rapidly.
+- Looking toward the horizon.
+- Crossing multiple vegetation LOD boundaries.
+- Observing coherent wind movement.
+
+When supported, use an independent visual critic subagent that reviews rendered output without access to implementation details.
+
+The reviewer should specifically identify:
+
+- Artificial grass silhouettes.
+- Sparse vegetation.
+- Oversized blades.
+- Repetitive patterns.
+- Flat terrain.
+- Unnatural hills.
+- Poor ground integration.
+- Incorrect lighting.
+- Excessive color saturation.
+- Visible LOD rings.
+- Vegetation shimmer.
+- Grass popping.
+- Wind synchronization defects.
+- Texture repetition.
+- Floating or buried easels.
+- Camera instability.
+
+Classify defects as critical, major, moderate or minor.
+
+Iterate until significant visual shortcomings have been resolved or explicitly documented.
+
+## 29. PERFORMANCE VERIFICATION
+
+Repeat the existing 60-second scripted performance tests after reconstructing the environment.
+
+Include:
+
+- Empty landscape.
+- 25-artwork exhibition.
+- 100-artwork exhibition.
+- Ultra profile.
+- Balanced profile.
+- Compatibility profile.
+- Continuous camera movement.
+- Dynamic artwork upload during rendering.
+
+Add isolated measurements for:
+
+- Grass disabled.
+- Grass enabled.
+- Grass shadows disabled.
+- Grass shadows enabled.
+- Terrain material complexity.
+- Individual vegetation LODs.
+- Different vegetation density budgets.
+- Alternative rendering approaches where implemented.
+
+Compare the original and reconstructed implementations under equivalent conditions.
+
+Report:
+
+- Average FPS.
+- Median frame time.
+- Average frame time.
+- 95th percentile frame time.
+- 99th percentile frame time.
+- Maximum frame time.
+- 1% low FPS.
+- Vegetation rendering cost.
+- Total scene rendering cost.
+- Visible and submitted triangles.
+- Vegetation instance counts.
+- Draw calls.
+- GPU memory usage where measurable.
+- CPU memory usage.
+- Shader compilation interruptions.
+- Chunk preparation interruptions.
+
+The previous measurements were obtained through SwiftShader software rendering.
+
+Do not interpret SwiftShader performance as representative of a hardware-accelerated GPU.
+
+Use software rendering for functional verification and carefully controlled comparative diagnostics only.
+
+When hardware GPU access is unavailable, clearly separate:
+
+- Verified functional behavior.
+- Software-rendering measurements.
+- Estimated performance.
+- Unverified hardware performance targets.
+
+Do not fabricate GPU performance results.
+
+Provide a reproducible hardware benchmark procedure for external verification.
+
+## 30. IMPLEMENTATION INTEGRATION
+
+Modify the existing project rather than creating an unrelated standalone vegetation demo.
+
+Preserve the existing React, TypeScript, Tailwind CSS and artwork-management architecture unless a specific change is justified.
+
+Reevaluate the following systems:
+
+- src/core/terrainMath.ts
+- src/core/exhibitionLayout.ts
+- src/core/qualityManager.ts
+- src/core/collision.ts
+- src/engine/terrainSystem.ts
+- src/engine/grassSystem.ts
+- src/engine/treeSystem.ts
+- src/engine/easelSystem.ts
+- src/engine/navigationController.ts
+- src/engine/GalleryEngine.ts
+
+The vegetation system may be divided into new independent modules.
+
+A possible architecture includes:
+
+- GrassGeometry
+- GrassMaterial
+- GrassDistribution
+- GrassSpecies
+- GrassChunk
+- GrassLODManager
+- GrassWindField
+- GrassRenderer
+- GrassCoverageSystem
+- TerrainHeightfield
+- TerrainMaterial
+- TerrainBiomeSystem
+- VegetationQualityController
+- VegetationDiagnostics
+
+These names are illustrative, not mandatory.
+
+Refactor freely when it improves the architecture.
+
+Maintain compatibility with the existing exhibitionStore, IndexedDB persistence, artwork editor and external artwork import API.
+
+Update relevant unit tests and add tests for:
+
+- Terrain continuity.
+- CPU/GPU terrain sampling consistency.
+- Deterministic vegetation generation.
+- Chunk continuity.
+- Grass grounding.
+- Easel grounding.
+- Slope-aware exhibition placement.
+- Camera terrain following.
+- Vegetation quality hysteresis.
+- Resource lifecycle management.
+
+## 31. DEFINITION OF DONE
+
+This phase is complete when the landscape no longer resembles a flat low-poly environment populated with isolated grass tufts.
+
+The reconstructed experience must demonstrate:
+
+- Visually dense and continuous meadow coverage.
+- Fine, naturally curved individual grass blades.
+- Multiple scales of vegetation variation.
+- Convincing grass lighting and translucency.
+- Organic wind waves across the landscape.
+- Seamless vegetation LOD transitions.
+- High-quality ground materials.
+- Clearly visible rolling hills.
+- Broad natural slopes.
+- Shallow valleys.
+- A convincing and irregular horizon.
+- Correct terrain integration of grass, trees and easels.
+- Comfortable navigation over uneven terrain.
+- Preservation of artwork presentation quality.
+- Preservation of all existing exhibition functionality.
+- Stable adaptive-quality behavior.
+- No significant new functional regressions.
+
+The immediate impression should be of walking through a beautiful natural hillside meadow containing an outdoor exhibition.
+
+Not a collection of grass models.
+
+Not a flat procedural plane.
+
+Not a low-poly demonstration.
+
+A coherent, immersive and naturally vegetated landscape.
+
+## 32. DELIVERABLES
+
+Deliver the updated working application, including:
+
+1. Reconstructed vegetation system.
+2. Reconstructed rolling terrain.
+3. Improved terrain materials.
+4. Updated grass shading and wind systems.
+5. Hierarchical vegetation LOD implementation.
+6. Adaptive vegetation quality management.
+7. Developer environmental diagnostics.
+8. Before-and-after screenshots.
+9. Updated scripted walk-through.
+10. Vegetation-specific benchmark report.
+11. Updated architecture documentation.
+12. Updated README.md.
+13. Technical explanation of the selected vegetation architecture.
+14. Explanation of evaluated alternatives and why they were adopted or rejected.
+15. Functional regression testing results.
+16. Remaining limitations and unverified hardware performance targets.
+
+Do not stop after increasing grass density or adding larger terrain displacement.
+
+Treat this phase as a substantial reconstruction of the natural environment.
+
+The gallery functionality is already established. The primary objective now is to make the landscape itself exceptional.
